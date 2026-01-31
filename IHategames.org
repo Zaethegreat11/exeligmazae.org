@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>New Tab</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    margin: 0;
+    height: 100vh;
+    background: #0f0f0f;
+    font-family: system-ui, sans-serif;
+    color: #e0e0e0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.search {
+    width: 90%;
+    max-width: 520px;
+    margin-bottom: 25px;
+}
+
+input {
+    width: 100%;
+    padding: 16px 20px;
+    border-radius: 30px;
+    border: none;
+    font-size: 16px;
+    background: #1c1c1c;
+    color: #fff;
+    outline: none;
+}
+
+.games {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 14px;
+    width: 90%;
+    max-width: 720px;
+}
+
+.game {
+    background: #1a1a1a;
+    border-radius: 14px;
+    padding: 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.game:hover {
+    background: #2a2a2a;
+    transform: scale(1.05);
+}
+
+.icon {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 6px;
+}
+
+.label {
+    font-size: 13px;
+    color: #ccc;
+}
+
+/* Offline game popup */
+#popup {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.85);
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+#popupContent {
+    background: #111;
+    padding: 20px;
+    border-radius: 12px;
+    text-align: center;
+}
+
+canvas {
+    background: #000;
+}
+</style>
+</head>
+
+<body onclick="startMusic()">
+
+<audio id="bgm" loop>
+    <source src="https://files.catbox.moe/7k0h7v.mp3" type="audio/mpeg">
+</audio>
+
+<div class="search">
+    <form action="https://duckduckgo.com/" method="GET">
+        <input type="text" name="q" placeholder="Search the web" autofocus>
+    </form>
+</div>
+
+<div class="games">
+
+    <!-- Online -->
+    <div class="game" onclick="openGame('https://play.pokemonshowdown.com')">
+        <img class="icon" src="https://img.icons8.com/color/48/pokeball-2.png">
+        <div class="label">Pokémon Showdown</div>
+    </div>
+
+    <!-- Offline Snake -->
+    <div class="game" onclick="openSnake()">
+        <img class="icon" src="https://img.icons8.com/color/48/snake.png">
+        <div class="label">Snake (Offline)</div>
+    </div>
+
+    <!-- Offline Clicker -->
+    <div class="game" onclick="openClicker()">
+        <img class="icon" src="https://img.icons8.com/color/48/cursor.png">
+        <div class="label">Clicker (Offline)</div>
+    </div>
+
+    <!-- Cooking -->
+    <div class="game" onclick="openGame('https://www.crazygames.com/t/cooking')">
+        <img class="icon" src="https://img.icons8.com/color/48/frying-pan.png">
+        <div class="label">Cooking Games</div>
+    </div>
+
+</div>
+
+<!-- OFFLINE GAME POPUP -->
+<div id="popup">
+    <div id="popupContent">
+        <button onclick="closePopup()">❌ Close</button>
+        <br><br>
+        <canvas id="snake" width="300" height="300"></canvas>
+        <div id="clicker" style="display:none">
+            <h2>Clicks: <span id="count">0</span></h2>
+            <button onclick="count++ ; document.getElementById('count').innerText=count">CLICK</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let musicStarted = false;
+function startMusic(){
+    if(!musicStarted){
+        document.getElementById("bgm").play();
+        musicStarted = true;
+    }
+}
+
+function openGame(url){
+    window.open(url,"_blank");
+}
+
+function openSnake(){
+    showPopup();
+    startSnake();
+}
+
+function openClicker(){
+    showPopup();
+    document.getElementById("snake").style.display="none";
+    document.getElementById("clicker").style.display="block";
+}
+
+function showPopup(){
+    document.getElementById("popup").style.display="flex";
+}
+
+function closePopup(){
+    document.getElementById("popup").style.display="none";
+}
+
+//// SIMPLE SNAKE GAME ////
+const canvas = document.getElementById("snake");
+const ctx = canvas.getContext("2d");
+let snake, food, dir;
+
+function startSnake(){
+    document.getElementById("snake").style.display="block";
+    document.getElementById("clicker").style.display="none";
+    snake = [{x:150,y:150}];
+    food = {x:60,y:60};
+    dir = "RIGHT";
+    setInterval(gameLoop,120);
+}
+
+document.addEventListener("keydown",e=>{
+    if(e.key==="ArrowUp")dir="UP";
+    if(e.key==="ArrowDown")dir="DOWN";
+    if(e.key==="ArrowLeft")dir="LEFT";
+    if(e.key==="ArrowRight")dir="RIGHT";
+});
+
+function gameLoop(){
+    ctx.clearRect(0,0,300,300);
+    let head={...snake[0]};
+    if(dir==="UP")head.y-=10;
+    if(dir==="DOWN")head.y+=10;
+    if(dir==="LEFT")head.x-=10;
+    if(dir==="RIGHT")head.x+=10;
+    snake.unshift(head);
+    if(head.x===food.x && head.y===food.y){
+        food={x:Math.floor(Math.random()*30)*10,y:Math.floor(Math.random()*30)*10};
+    } else snake.pop();
+    ctx.fillStyle="lime";
+    snake.forEach(s=>ctx.fillRect(s.x,s.y,10,10));
+    ctx.fillStyle="red";
+    ctx.fillRect(food.x,food.y,10,10);
+}
+</script>
+
+</body>
+</html>
